@@ -1,0 +1,27 @@
+# tests/test_p1_summary.py
+
+- WowDeltaTests · class · L39-L48 — class WowDeltaTests(unittest.TestCase)
+- test_relative_change · method · L40-L43 — def test_relative_change(self) -> None
+- test_format_suffix_arrows · method · L45-L48 — def test_format_suffix_arrows(self) -> None
+- CommitTypeBucketTests · class · L51-L76 — class CommitTypeBucketTests(unittest.TestCase)
+- test_conventional_types · method · L52-L59 — def test_conventional_types(self) -> None
+- test_histogram · method · L61-L76 — def test_histogram(self) -> None
+- NoiseRuleSummaryTests · class · L79-L84 — class NoiseRuleSummaryTests(unittest.TestCase)
+- test_groups_by_rule_id · method · L80-L84 — def test_groups_by_rule_id(self) -> None
+- HistoryHelperTests · class · L87-L165 — class HistoryHelperTests(unittest.TestCase)
+- test_thin_meta_infers_kpi_from_csv · method · L88-L106 — def test_thin_meta_infers_kpi_from_csv(self) -> None
+- test_batch_week_dirs_and_window_chain_prior · method · L108-L117 — def test_batch_week_dirs_and_window_chain_prior(self) -> None
+- test_slim_seed_meta_window_and_snake_kpi · method · L119-L142 — def test_slim_seed_meta_window_and_snake_kpi(self) -> None
+- test_load_and_select_prior · method · L144-L165 — def test_load_and_select_prior(self) -> None
+- SparklineTests · class · L168-L179 — class SparklineTests(unittest.TestCase)
+- test_ascii_pads_to_width · method · L169-L170 — def test_ascii_pads_to_width(self) -> None
+- test_svg_data_uri · method · L172-L174 — def test_svg_data_uri(self) -> None
+- test_series_includes_current · method · L176-L179 — def test_series_includes_current(self) -> None
+- LayeredSummaryP1Tests · class · L182-L312 — class LayeredSummaryP1Tests(unittest.TestCase)
+- _sections · method · L183-L190 — def _sections(self) -> list[tuple[str, list[dict[str, str]], list[dict[str, str]]]]
+- test_wow_and_types_in_summary · method · L192-L215 — def test_wow_and_types_in_summary(self) -> None
+- test_html_summary_uses_charts_not_duplicate_tables · method · L217-L234 — def test_html_summary_uses_charts_not_duplicate_tables(self) -> None
+- test_html_trend_chart_has_date_axis · method · L236-L250 — def test_html_trend_chart_has_date_axis(self) -> None
+- test_wow_suffix_html_colors · method · L252-L256 — def test_wow_suffix_html_colors(self) -> None
+- test_html_kpi_card_strip_and_charts · method · L258-L299 — def test_html_kpi_card_strip_and_charts(self) -> None
+- test_full_digest_md_still_has_noise_in_full_detail · method · L301-L312 — def test_full_digest_md_still_has_noise_in_full_detail(self) -> None

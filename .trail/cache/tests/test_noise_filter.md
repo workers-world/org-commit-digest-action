@@ -1,0 +1,38 @@
+# tests/test_noise_filter.py
+
+- _item · function · L14-L22 — def _item( *, repo: str = "deploy-tracker-worker", sha: str = "abc1234", name: str, author: str = "ongoing-z", item_type: str = "commit", ) -> WindowItem
+- ClassifyRulesTests · class · L25-L156 — class ClassifyRulesTests(unittest.TestCase)
+- setUp · method · L26-L27 — def setUp(self) -> None
+- fetch · method · L29-L30 — def fetch(self, owner: str, name: str, sha: str) -> list[str] | None
+- classify · method · L32-L46 — def classify( self, item: WindowItem, *, peers: list[WindowItem] | None = None, owner: str = "workers-world", repo_name: str = "deploy-tracker-worker", ) -> str | None
+- test_r1_ci_action_pin · method · L48-L50 — def test_r1_ci_action_pin(self) -> None
+- test_r2_cf_deps · method · L52-L54 — def test_r2_cf_deps(self) -> None
+- test_r3_sdk_bump · method · L56-L58 — def test_r3_sdk_bump(self) -> None
+- test_r4_lockfile_only · method · L60-L67 — def test_r4_lockfile_only(self) -> None
+- test_r5_dependabot · method · L69-L71 — def test_r5_dependabot(self) -> None
+- test_r5_package_json_only · method · L73-L76 — def test_r5_package_json_only(self) -> None
+- test_r6_ci_retrigger · method · L78-L80 — def test_r6_ci_retrigger(self) -> None
+- test_r7_tooling_ignore · method · L82-L84 — def test_r7_tooling_ignore(self) -> None
+- test_r8_wrangler_only · method · L86-L92 — def test_r8_wrangler_only(self) -> None
+- test_r9_release_branch_align · method · L94-L99 — def test_r9_release_branch_align(self) -> None
+- test_r10a_empty_release · method · L101-L104 — def test_r10a_empty_release(self) -> None
+- test_r10b_noise_only_release · method · L106-L109 — def test_r10b_noise_only_release(self) -> None
+- test_r10c_duplicate_release · method · L111-L122 — def test_r10c_duplicate_release(self) -> None
+- test_t1_floating_major_tag · method · L124-L126 — def test_t1_floating_major_tag(self) -> None
+- test_keep_semver_tag · method · L128-L130 — def test_keep_semver_tag(self) -> None
+- test_keep_ww45_observability · method · L132-L134 — def test_keep_ww45_observability(self) -> None
+- test_keep_zizmor_secrets · method · L136-L138 — def test_keep_zizmor_secrets(self) -> None
+- test_keep_cve_human_fix · method · L140-L146 — def test_keep_cve_human_fix(self) -> None
+- test_keep_release_with_src · method · L148-L151 — def test_keep_release_with_src(self) -> None
+- test_fail_open_when_files_unavailable · method · L153-L156 — def test_fail_open_when_files_unavailable(self) -> None
+- FilterDigestRowsTests · class · L159-L187 — class FilterDigestRowsTests(unittest.TestCase)
+- test_drops_noise_repo_and_counts · method · L160-L187 — def test_drops_noise_repo_and_counts(self) -> None
+- fetch · function · L174-L175 — def fetch(_o: str, _n: str, _s: str) -> list[str]
+- GoldFixtureSamplesTests · class · L190-L276 — class GoldFixtureSamplesTests(unittest.TestCase)
+- setUpClass · method · L194-L219 — def setUpClass(cls) -> None
+- test_gold_samples_present · method · L221-L223 — def test_gold_samples_present(self) -> None
+- test_gold_ignored_rows_classify_with_mocks · method · L225-L276 — def test_gold_ignored_rows_classify_with_mocks(self) -> None
+- fetch · function · L236-L237 — def fetch(owner: str, name: str, sha: str) -> list[str] | None
+- DigestNoiseIntegrationTests · class · L279-L302 — class DigestNoiseIntegrationTests(unittest.TestCase)
+- test_build_digest_csv_respects_filtered_sections · method · L280-L292 — def test_build_digest_csv_respects_filtered_sections(self) -> None
+- test_log_noise_filter_verbose_only_breakdown · method · L294-L302 — def test_log_noise_filter_verbose_only_breakdown(self) -> None
