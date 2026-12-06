@@ -1,6 +1,10 @@
 digest.md
 .digest-meta.json
+issues.md
+.issue-digest-meta.json
 !digest-history/**/.digest-meta.json
+!digest-history/**/issues.json
+!digest-history/**/issues.md
 __pycache__/
 
 # graft's local graph cache — regenerable, not committed (run `graft build`).

@@ -1,0 +1,99 @@
+name: Weekly issue digest
+
+on:
+  schedule:
+    # Monday 09:00 Asia/Shanghai (UTC Monday 01:00) — 错开 commit digest 08:00
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+    inputs:
+      since:
+        description: Window start YYYY-MM-DD (empty = default Mon–Mon / week-to-date)
+        required: false
+        default: ''
+      until:
+        description: Window end YYYY-MM-DD (empty = default)
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  issue-digest:
+    runs-on: ubuntu-latest
+    env:
+      HISTORY_BRANCH: dev_00_01_00
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: dev_00_01_00
+          token: ${{ secrets.GHA_TOKEN || secrets.WORKERS_WORLD_GHA_TOKEN || github.token }}
+
+      - name: Generate issue digest
+        id: digest
+        env:
+          INPUT_ORG: workers-world
+          INPUT_EXCLUDE_FILE: exclude.txt
+          INPUT_TIMEZONE: Asia/Shanghai
+          INPUT_SINCE: ${{ github.event.inputs.since || '' }}
+          INPUT_UNTIL: ${{ github.event.inputs.until || '' }}
+          INPUT_OUT: issues.md
+          INPUT_HISTORY_DIR: digest-history
+          INPUT_VERBOSE: 'false'
+          GH_TOKEN: ${{ secrets.TOKEN_READ_ORG_COMMIT || secrets.GH_TOKEN || secrets.WORKERS_WORLD_GHA_TOKEN || secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.TOKEN_READ_ORG_COMMIT || secrets.GH_TOKEN || secrets.WORKERS_WORLD_GHA_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 issue_digest.py
+          if [ ! -f .issue-digest-meta.json ]; then
+            echo "issue digest meta missing" >&2
+            exit 1
+          fi
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          from pathlib import Path
+
+          data = json.loads(Path(".issue-digest-meta.json").read_text(encoding="utf-8"))
+          for key in (
+              "digest-file",
+              "subject",
+              "active-count",
+              "scope",
+              "history-json",
+              "history-md",
+          ):
+              print(f"{key}={data.get(key, '')}")
+          PY
+
+      - name: Send issue digest email
+        if: steps.digest.outputs.active-count != '0' && steps.digest.outputs.active-count != ''
+        uses: workers-world/action-notify-email@v1
+        with:
+          subject: ${{ steps.digest.outputs.subject }}
+          body-file: ${{ steps.digest.outputs.digest-file }}
+          to: ''
+          dedup-key: org-issue-digest-${{ steps.digest.outputs.scope }}-${{ steps.digest.outputs.subject }}-${{ github.run_id }}
+          fail-on-error: true
+        env:
+          NOTIFY_WORKER_URL: ${{ vars.NOTIFY_WORKER_URL }}
+          NOTIFY_AUTH_TOKEN: ${{ secrets.NOTIFY_GHA_TOKEN }}
+
+      - name: Persist issue-history snapshots
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GHA_TOKEN || secrets.WORKERS_WORLD_GHA_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::warning::缺少 GHA_TOKEN / WORKERS_WORLD_GHA_TOKEN，跳过 digest-history 回写（下周结转将缺少本周快照）。"
+            exit 0
+          fi
+          if git diff --quiet -- digest-history && git diff --cached --quiet -- digest-history; then
+            echo "digest-history 无变更，跳过提交。"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add digest-history/
+          git commit -m "chore(digest): refresh weekly issue history [skip ci]"
+          git push origin "HEAD:${HISTORY_BRANCH}"
