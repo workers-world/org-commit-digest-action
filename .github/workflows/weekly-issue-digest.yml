@@ -3,7 +3,7 @@ name: Weekly issue digest
 on:
   schedule:
     # Monday 09:00 Asia/Shanghai (UTC Monday 01:00) — 错开 commit digest 08:00
-    - cron: '0 1 * * 1'
+    - cron: '0 1 * * MON'
   workflow_dispatch:
     inputs:
       since:

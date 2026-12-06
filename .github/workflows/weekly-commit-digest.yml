@@ -3,7 +3,7 @@ name: Weekly commit digest
 on:
   schedule:
     # Monday 08:00 Asia/Shanghai (UTC Monday 00:00)
-    - cron: '0 0 * * 1'
+    - cron: '0 0 * * MON'
   workflow_dispatch:
 
 permissions:

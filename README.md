@@ -157,7 +157,7 @@ Workflow 跨 run 保留历史：checkout 或下载 artifact 到例如 `digest-hi
 
 [`.github/workflows/weekly-commit-digest.yml`](.github/workflows/weekly-commit-digest.yml)：
 
-- cron `0 0 * * 1`（周一 08:00 上海）
+- cron `0 0 * * MON`（周一 08:00 上海）
 - `uses: ./`，`org: workers-world`，`exclude-file: exclude.txt`，`history-dir: digest-history`
 - 仓库内 [`digest-history/`](digest-history/) 预置约 96 周 slim `.digest-meta.json`（WoW / sparkline 读历史）；每次周一跑完 digest 后 workflow 将 `digest-history/` 中**新增或更新的 meta** 提交回 `dev_00_01_00`（需 Org Secret `GHA_TOKEN` 或 `WORKERS_WORLD_GHA_TOKEN`），下一周 run checkout 同一目录即可拿到「上一周」KPI。
 - Secrets：`TOKEN_READ_ORG_COMMIT`（org 读 PAT，注入 `GH_TOKEN`）、`NOTIFY_GHA_TOKEN`；history 回写：`GHA_TOKEN` / `WORKERS_WORLD_GHA_TOKEN`
@@ -166,7 +166,7 @@ Workflow 跨 run 保留历史：checkout 或下载 artifact 到例如 `digest-hi
 
 [`.github/workflows/weekly-issue-digest.yml`](.github/workflows/weekly-issue-digest.yml) + [`issue_digest.py`](issue_digest.py)：
 
-- cron `0 1 * * 1`（周一 09:00 上海，错开 commit 周报）+ `workflow_dispatch`（可选手动 `since`/`until`）
+- cron `0 1 * * MON`（周一 09:00 上海，错开 commit 周报）+ `workflow_dispatch`（可选手动 `since`/`until`）
 - 口径：窗内 **completed**（`not_planned` 单列「关闭但没做」）、**本周新建仍 open**、**上周快照未完成且仍 open（结转）**
 - 快照：`digest-history/weeks/{since}_{until}/issues.json` + `issues.md`；结转读 `until == 本周 since` 的上一周；跑完同样提交回 `dev_00_01_00`
 - 复用同一套 `TOKEN_READ_ORG_COMMIT` / `NOTIFY_*` / `exclude.txt`；**不**改 composite `action.yml`（commit digest 与 Issue 周报分轨）
