@@ -56,6 +56,7 @@ jobs:
           data = json.loads(Path(".issue-digest-meta.json").read_text(encoding="utf-8"))
           for key in (
               "digest-file",
+              "digest-csv-file",
               "subject",
               "active-count",
               "scope",
@@ -71,6 +72,9 @@ jobs:
         with:
           subject: ${{ steps.digest.outputs.subject }}
           body-file: ${{ steps.digest.outputs.digest-file }}
+          attachment-file: ${{ steps.digest.outputs.digest-csv-file }}
+          attachment-filename: issue-digest.csv
+          attachment-content-type: text/csv
           to: ''
           dedup-key: org-issue-digest-${{ steps.digest.outputs.scope }}-${{ steps.digest.outputs.subject }}-${{ github.run_id }}
           fail-on-error: true

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import csv
 import json
 import os
 import urllib.parse
@@ -11,6 +12,7 @@ from pathlib import Path
 from typing import Callable
 
 from digest import (
+    csv_path_for_digest,
     eprint,
     load_excludes,
     resolve_window,
@@ -520,6 +522,66 @@ def render_markdown(snapshot: IssueWeekSnapshot) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+def render_email_brief(snapshot: IssueWeekSnapshot) -> str:
+    """邮件正文：仅 KPI 简介；明细走 CSV 附件。"""
+    lines = [
+        f"Issue 进度周报 · {snapshot.since} → {snapshot.until}",
+        "",
+        f"范围：{snapshot.scope} · 时区：{snapshot.timezone}",
+        "",
+        format_kpi_line(snapshot.kpi, snapshot.prior_kpi),
+        "",
+        "详情见附件 issue-digest.csv。",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+_CSV_COLUMNS = (
+    "window",
+    "bucket",
+    "repo",
+    "number",
+    "title",
+    "html_url",
+    "created_at",
+    "closed_at",
+    "state_reason",
+    "carry_weeks",
+    "carried",
+)
+
+
+def build_issue_csv_rows(snapshot: IssueWeekSnapshot) -> list[dict[str, str]]:
+    window = f"{snapshot.since}..{snapshot.until}"
+    rows: list[dict[str, str]] = []
+    for item in snapshot.items:
+        rows.append(
+            {
+                "window": window,
+                "bucket": item.bucket,
+                "repo": item.repo,
+                "number": str(item.number),
+                "title": item.title,
+                "html_url": item.html_url,
+                "created_at": item.created_at,
+                "closed_at": item.closed_at,
+                "state_reason": item.state_reason,
+                "carry_weeks": str(item.carry_weeks),
+                "carried": "1" if item.carried else "0",
+            }
+        )
+    return rows
+
+
+def write_issue_csv(path: Path, snapshot: IssueWeekSnapshot) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(_CSV_COLUMNS))
+        writer.writeheader()
+        writer.writerows(build_issue_csv_rows(snapshot))
+
+
 def week_snapshot_dir(history_dir: Path, since_label: str, until_label: str) -> Path:
     return history_dir / "weeks" / f"{since_label}_{until_label}"
 
@@ -528,25 +590,23 @@ def persist_issue_week(
     history_dir: Path,
     snapshot: IssueWeekSnapshot,
     markdown: str,
-) -> tuple[Path, Path]:
+) -> tuple[Path, Path, Path]:
     week_dir = week_snapshot_dir(history_dir, snapshot.since, snapshot.until)
     week_dir.mkdir(parents=True, exist_ok=True)
     json_path = week_dir / "issues.json"
     md_path = week_dir / "issues.md"
+    csv_path = week_dir / "issues.csv"
     json_path.write_text(
         json.dumps(snapshot.to_dict(), ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     md_path.write_text(markdown, encoding="utf-8")
-    return json_path, md_path
+    write_issue_csv(csv_path, snapshot)
+    return json_path, md_path, csv_path
 
 
 def subject_for_snapshot(snapshot: IssueWeekSnapshot) -> str:
-    return (
-        f"[issue-digest] {snapshot.since}→{snapshot.until} "
-        f"done {snapshot.kpi.completed} / open+carry "
-        f"{snapshot.kpi.created_open + snapshot.kpi.carry_open}"
-    )
+    return f"[issue-digest] {snapshot.since}→{snapshot.until}"
 
 
 def activity_count(kpi: IssueKpi) -> int:
@@ -631,18 +691,24 @@ def main() -> int:
         prior_kpi=prior_kpi if isinstance(prior_kpi, dict) else None,
     )
     markdown = render_markdown(snapshot)
+    email_brief = render_email_brief(snapshot)
 
     out_path = Path(out_file)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(markdown, encoding="utf-8")
-    json_path, md_hist = persist_issue_week(history_dir, snapshot, markdown)
+    # OUT = 邮件简介正文；完整明细在 history issues.md + issues.csv
+    out_path.write_text(email_brief, encoding="utf-8")
+    csv_out = csv_path_for_digest(str(out_path))
+    write_issue_csv(csv_out, snapshot)
+    json_path, md_hist, csv_hist = persist_issue_week(history_dir, snapshot, markdown)
 
     count = activity_count(kpi)
     subject = subject_for_snapshot(snapshot) if count else ""
     meta = {
         "digest-file": str(out_path) if count else "",
+        "digest-csv-file": str(csv_out) if count else "",
         "history-json": str(json_path),
         "history-md": str(md_hist),
+        "history-csv": str(csv_hist),
         "subject": subject,
         "repo-count": "",
         "active-count": str(count),
@@ -658,7 +724,7 @@ def main() -> int:
     if count == 0:
         print(f"no issue activity in window {window_label} {tz_name}")
     else:
-        print(f"issue digest written: {out_path} ({count} items)")
+        print(f"issue digest written: {out_path} + {csv_out} ({count} items)")
     if verbose:
         eprint(format_kpi_line(kpi, snapshot.prior_kpi))
     return 0

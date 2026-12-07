@@ -15,6 +15,7 @@ from issue_digest import (
     bucket_for_closed_reason,
     build_closed_query,
     build_created_open_query,
+    build_issue_csv_rows,
     classify_week,
     filter_excluded_refs,
     format_kpi_line,
@@ -22,7 +23,9 @@ from issue_digest import (
     load_previous_snapshot,
     parse_search_item,
     persist_issue_week,
+    render_email_brief,
     render_markdown,
+    subject_for_snapshot,
     unfinished_from_snapshot,
 )
 
@@ -233,14 +236,28 @@ class HistoryAndRenderTests(unittest.TestCase):
         kpi_line = format_kpi_line(snap.kpi, snap.prior_kpi)
         self.assertIn("completed +1", kpi_line)
 
+        brief = render_email_brief(snap)
+        self.assertIn("详情见附件 issue-digest.csv", brief)
+        self.assertNotIn("### o/a", brief)
+        self.assertEqual(subject_for_snapshot(snap), "[issue-digest] 2026-09-28→2026-10-05")
+
+        rows = build_issue_csv_rows(snap)
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[0]["bucket"], BUCKET_COMPLETED)
+        self.assertEqual(rows[2]["carry_weeks"], "2")
+
         with tempfile.TemporaryDirectory() as tmp:
             history = Path(tmp)
-            json_path, md_path = persist_issue_week(history, snap, md)
+            json_path, md_path, csv_path = persist_issue_week(history, snap, md)
             self.assertTrue(json_path.is_file())
             self.assertTrue(md_path.is_file())
+            self.assertTrue(csv_path.is_file())
             data = json.loads(json_path.read_text(encoding="utf-8"))
             self.assertEqual(data["until"], "2026-10-05")
             self.assertEqual(len(data["items"]), 3)
+            csv_text = csv_path.read_text(encoding="utf-8")
+            self.assertIn("bucket,repo,number", csv_text)
+            self.assertIn("carry_open", csv_text)
 
     def test_issue_key(self) -> None:
         self.assertEqual(issue_key("a/b", 7), "a/b#7")

@@ -1,6 +1,6 @@
 {
   "name": "org-commit-digest-action",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "workers-world org 级 GitHub Action：扫描 org/repo 提交与 tag（+ 独立 Issue 进度周报），产出 digest / issues 快照，可发邮件或传 Artifact",
   "license": "MIT"

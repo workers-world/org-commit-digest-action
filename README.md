@@ -168,7 +168,8 @@ Workflow 跨 run 保留历史：checkout 或下载 artifact 到例如 `digest-hi
 
 - cron `0 1 * * MON`（周一 09:00 上海，错开 commit 周报）+ `workflow_dispatch`（可选手动 `since`/`until`）
 - 口径：窗内 **completed**（`not_planned` 单列「关闭但没做」）、**本周新建仍 open**、**上周快照未完成且仍 open（结转）**
-- 快照：`digest-history/weeks/{since}_{until}/issues.json` + `issues.md`；结转读 `until == 本周 since` 的上一周；跑完同样提交回 `dev_00_01_00`
+- 邮件：标题 `[issue-digest] {since}→{until}`；正文仅 KPI 简介；明细附件 `issue-digest.csv`（列含 window/bucket/repo/number/title/html_url/…）
+- 快照：`digest-history/weeks/{since}_{until}/issues.json` + `issues.md` + `issues.csv`；结转读 `until == 本周 since` 的上一周；跑完同样提交回 `dev_00_01_00`
 - 复用同一套 `TOKEN_READ_ORG_COMMIT` / `NOTIFY_*` / `exclude.txt`；**不**改 composite `action.yml`（commit digest 与 Issue 周报分轨）
 - 建议：合入后先 **Actions → Weekly issue digest → Run workflow** 跑一周期核对结转，再依赖周一 cron
 
